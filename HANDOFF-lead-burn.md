@@ -5,8 +5,8 @@ Handoff from the session of 24 Nov 2026. To continue in a new session, say:
 The lead finder itself (what `find`, `merge`, `plan` and the rest do) is covered in [`HANDOFF-lead-finder.md`](HANDOFF-lead-finder.md). This file covers only the leftover-usage scheduler built on top of it.
 
 ## Start here
-- **Branch:** `claude/wizardly-allen-y5msa0` (repo `ilaymouyal526-max/sushi-phatat-naknak`, which is **public**). Everything is committed and pushed there.
-  It includes the whole lead finder, merged from `claude/jolly-meitner-s4e01m`. No pull request has been opened.
+- **Branch:** `claude/lead-finder-combined` (repo `ilaymouyal526-max/sushi-phatat-naknak`, which is **public**), opened as one pull request
+  that combines the whole lead finder, lead-burn and the call sheet.
 - **Tests:** `python3 -m unittest discover -s tests` runs 51 tests: the 43 lead-finder tests plus 8 in `tests/test_burn.py`. All pass.
 - **Spending rule (CLAUDE.md):** never spend tokens, credits or money without a clear yes. A lead-burn run spends plan usage,
   so it **only runs after the user replies "go" for that specific window**. No reply means no run.

@@ -4,9 +4,10 @@ Handoff from the session of 10–24 Nov 2026. To continue in a new session, say:
 **"Read `HANDOFF-lead-finder.md` and continue the lead finder."**
 
 ## Start here
-- **Branch:** `claude/wizardly-allen-y5msa0` (repo `ilaymouyal526-max/sushi-phatat-naknak`, **public**). It contains the
-  original work from `claude/jolly-meitner-s4e01m` (merged) plus the lead-burn scheduler (section 8). No pull request has been opened.
-- **Tests:** `python3 -m unittest discover -s tests` (55 tests, stdlib `unittest`, no pytest needed). All pass.
+- **Branch:** `claude/lead-finder-combined` (repo `ilaymouyal526-max/sushi-phatat-naknak`, **public**), opened as one pull request
+  against `claude/repo-setup-0cat8s`. It combines `claude/jolly-meitner-s4e01m` (lead finder + `/find-leads`) with the lead-burn
+  scheduler (section 8) and the call sheet from `claude/nifty-knuth-jl7x3n`. The sticker/label work on those older branches is not in it.
+- **Tests:** `python3 -m unittest discover -s tests` (64 tests, stdlib `unittest`, no pytest needed). All pass.
 - **Needs:** Python 3.10+ with `requests`, `beautifulsoup4`, `openpyxl` (and `zoneinfo`, built in).
 - **The repo also holds an unrelated project** (`commercial/`, the AI sushi commercial). The lead finder is self-contained in
   `lead_agent/`, `tests/` and `.claude/skills/find-leads/`.
