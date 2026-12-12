@@ -217,6 +217,13 @@
    "url": "https://www.google.com/business/",
    "year": 2026,
    "estimate": false
+  },
+  "realestate_app": {
+   "text_he": "BrokerCRM (CRM ישראלי למתווכים) גובה לפי סוכן לחודש: בסיסי 212 ₪, מלא עם טלפוניה 333 ₪, עם פייסבוק 504 ₪. משרד עם 5 סוכנים משלם כך בערך 1,060 עד 2,520 ₪ לחודש. ההצעה שלנו: 1,500 ₪ לחודש קבוע לכל המשרד.",
+   "source": "Capterra Israel, BrokerCRM pricing",
+   "url": "https://www.capterra.co.il/software/1110216/BrokerCRM",
+   "year": 2026,
+   "estimate": false
   }
  }
 }

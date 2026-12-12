@@ -229,6 +229,9 @@ def write_xlsx(leads: list[dict], path: Path) -> None:
     for g in groups:
         pk = services.pack(g)
         label = pk["label_he"]
+        for key, kind in (("decider_he", "👤 מי מחליט"), ("offer_he", "🎯 מה מציעים"), ("price_he", "💰 מחיר")):
+            if pk.get(key):
+                sheet.append([label, kind, pk[key], "", "", ""])
         for sv in pk["services"]:
             p = sv.get("price_info") or {}
             price = (p.get("text_he", "") + (" (הערכה)" if p.get("estimate") else "")) if p else ""
@@ -238,6 +241,8 @@ def write_xlsx(leads: list[dict], path: Path) -> None:
             sheet.append([label, "📊 מספר", f'{f["number"]} · {f["say_he"]}', "", f'{f["source"]}, {f.get("year", "")}', f["url"]])
         for q in pk["questions_he"]:
             sheet.append([label, "❓ שאלה", q, "", "", ""])
+        for o in pk.get("objections_he", []):
+            sheet.append([label, "🛡️ התנגדות", o["q"], o["a"], "", ""])
         for l in pk["legal"]:
             sheet.append([label, "⚖️ חוק", l["title_he"], l["text_he"], f'{l["source"]} (נבדק {l.get("checked", "")})', l["url"]])
     for row in sheet.iter_rows(min_row=2):

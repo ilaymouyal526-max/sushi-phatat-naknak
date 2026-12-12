@@ -73,7 +73,7 @@ LOG_BUTTONS = [("answered", "ענה"), ("no_answer", "לא ענה"), ("call_back
                ("meeting", "פגישה"), ("not_interested", "לא מעוניין"), ("won", "נסגר ✓")]
 
 
-GROUP_ICON = {"hair": "✂️", "beauty": "💅", "tattoo": "🖋️", "massage": "💆", "default": "🏪"}
+GROUP_ICON = {"hair": "✂️", "beauty": "💅", "tattoo": "🖋️", "massage": "💆", "realestate": "🏠", "default": "🏪"}
 
 
 def _upsell(lead: dict) -> str:
@@ -124,11 +124,20 @@ def callsheet(leads: list[dict]) -> str:
             f'<dt>{_e(l["title_he"])}</dt><dd>{_e(l["text_he"])} '
             f'<span class="src">({_src(l["source"], l["url"], "נבדק " + str(l.get("checked", "")))})</span></dd>'
             for l in pk["legal"])
+        pitch = "".join(f"<p><b>{t}:</b> {_e(pk[k])}</p>" for k, t in (
+            ("decider_he", "👤 מי מחליט"), ("offer_he", "🎯 מה מציעים"), ("price_he", "💰 מחיר")) if pk.get(k))
+        if pitch:
+            pitch = f"<h3>🎯 ההצעה</h3>{pitch}"
+        objections = "".join(f"<dt>{_e(o['q'])}</dt><dd>{_e(o['a'])}</dd>" for o in pk.get("objections_he", []))
+        if objections:
+            objections = f"<h3>🛡️ התנגדויות ותשובות</h3><dl>{objections}</dl>"
         packs.append(f'''<details class="pack" id="pack-{_e(g)}"><summary>{GROUP_ICON.get(g, "🏪")} {_e(pk["label_he"])} · {counts[g]} עסקים</summary>
+  {pitch}
   <h3>🧰 מה להציע</h3><div class="svc">{svc}</div>
   <h3>📊 מספרים לשיחה</h3><ul>{facts}</ul>
   <h3>❓ מה לשאול את בעל העסק</h3><ol>{qs}</ol>
   <h3>💰 מחירים בשוק</h3><ul>{"".join(prices)}</ul>
+  {objections}
   <h3>⚖️ חשוב לדעת</h3><dl>{legal}</dl>
 </details>''')
     return ('<section class="sheet" dir="rtl" aria-labelledby="sheet-h"><h2 id="sheet-h">📋 דף שיחה לפי סוג עסק</h2>'
