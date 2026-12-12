@@ -1,0 +1,7 @@
+{
+  "_help": "Weekly run order. Each run takes the next business type; after the last type it moves to the next city and starts the types again. Copy this file to leads/rotation.json (or $LEAD_AGENT_HOME/rotation.json) to change it. Types: food, beauty, health, fitness, professional, trades, auto, retail, education, hospitality, a raw OSM value (dentist) or a comma list.",
+  "limit": 60,
+  "categories": ["food", "beauty", "health", "fitness", "professional", "trades", "auto", "retail"],
+  "cities": ["Tel Aviv", "Ramat Gan", "Herzliya", "Raanana", "Kfar Saba", "Petah Tikva",
+             "Rishon Lezion", "Netanya", "Haifa", "Jerusalem"]
+}

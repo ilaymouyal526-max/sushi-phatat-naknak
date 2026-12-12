@@ -27,6 +27,29 @@ python3 -m lead_agent log import calls-2026-11-17.csv
 ```
 Requires Python 3.10+ with `requests`, `beautifulsoup4` and `openpyxl`.
 
+## Weekly run (no questions, no tokens)
+`scripts/weekly_leads.sh` runs one search a week without asking anything. It costs nothing:
+OpenStreetMap and direct website checks only, no Claude and no paid API.
+
+- **What it searches:** the next city + business type from `rotation.json`. Each run takes the next
+  type; after the last type it moves to the next city. Default order: food (restaurants first), beauty,
+  health, fitness, professional, trades, auto, retail, across 10 cities, 60 leads per run.
+- **Change the order:** copy `lead_agent/data/rotation.json` to `leads/rotation.json` and edit
+  `categories`, `cities` and `limit`. Your copy wins.
+- **Output (in `leads/`):** the usual `.html` phone page, `.xlsx`, `.csv` and `.json` for that run, plus
+  `weekly-latest.json` (this week's summary and top leads) and `weekly_runs.csv` (one line per week).
+- **Progress:** `leads/rotation_state.json`. A failed run (for example, OpenStreetMap is down) does not move
+  on, so next week retries the same city and type.
+
+```bash
+scripts/weekly_leads.sh --dry-run   # what is next
+scripts/weekly_leads.sh             # run it now
+# cron, Sunday 08:00:
+# 0 8 * * 0  cd /path/to/sushi-phatat-naknak && scripts/weekly_leads.sh >> leads/weekly.log 2>&1
+```
+The weekly run gives template openers. To verify the top leads and write personal openers, run
+`/find-leads` on that week's file in Claude Code, which uses tokens, so do it only when you want to.
+
 ## What you get
 - **`leads/<date>-<city>-<category>.html`: open this on a phone.** One card per lead, best first, with rating,
   reasons, the Hebrew opener (with a Copy button), and Call / WhatsApp / website / map buttons. WhatsApp opens with the

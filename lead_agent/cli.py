@@ -38,6 +38,12 @@ def _compact(lead: dict) -> dict:
 
 
 def cmd_find(args) -> int:
+    _print(run_find(args))
+    return 0
+
+
+def run_find(args) -> dict:
+    """Find + audit + score + write files. Returns the summary that `find` prints."""
     if args.bbox:
         bbox = tuple(float(x) for x in args.bbox.split(","))
         city = args.city or "custom"
@@ -71,9 +77,8 @@ def cmd_find(args) -> int:
             "stats": stats, "weights_version": score.load_weights().get("version")}
     files = export.write_all(leads, base, meta)
     export.mark_seen(out_dir, [l["lead_id"] for l in leads])
-    _print({"files": {k: str(v) for k, v in files.items()}, "stats": stats,
-            "top": [_compact(l) for l in leads[: args.show]]})
-    return 0
+    return {"city": city, "category": args.category, "files": {k: str(v) for k, v in files.items()},
+            "stats": stats, "top": [_compact(l) for l in leads[: args.show]]}
 
 
 def _load_run(path: Path) -> tuple[dict, list[dict]]:
@@ -187,6 +192,12 @@ def cmd_plan(args) -> int:
     return 0
 
 
+def cmd_weekly(args) -> int:
+    from . import rotation
+    _print(rotation.run(run_find, dry_run=args.dry_run, config=args.config))
+    return 0
+
+
 def cmd_learn(args) -> int:
     _print(learn.learn(Path(args.file) if args.file else None))
     return 0
@@ -243,6 +254,11 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--date", help="YYYY-MM-DD (default: today, or the next working day)")
     pl.add_argument("--max", type=int, default=25, help="max calls in the plan")
     pl.set_defaults(func=cmd_plan)
+
+    w = sub.add_parser("weekly", help="unattended run: next city + business type from rotation.json, no questions")
+    w.add_argument("--dry-run", action="store_true", help="only show which city/type is next; no search, no files")
+    w.add_argument("--config", help="rotation file (default: $LEAD_AGENT_HOME/rotation.json, else the built-in one)")
+    w.set_defaults(func=cmd_weekly)
 
     args = p.parse_args(argv)
     if args.cmd == "find" and not args.city and not args.bbox:
