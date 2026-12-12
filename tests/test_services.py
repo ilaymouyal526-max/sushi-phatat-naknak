@@ -105,5 +105,64 @@ class TestOutputs(unittest.TestCase):
             self.assertTrue({"🧰 שירות", "📊 מספר", "❓ שאלה", "⚖️ חוק"} <= kinds)
 
 
+class TestRealEstate(unittest.TestCase):
+    """Israeli real-estate brokerage offices (משרדי תיווך): owner decides, leads app at 1,500 ILS/month."""
+
+    def office(self, **kw):
+        return lead("office=estate_agent", lead_id="osm:node/9", **kw)
+
+    def test_estate_agents_get_their_own_group(self):
+        self.assertEqual(services.group_for(self.office()), "realestate")
+        self.assertEqual(services.group_for(lead("shop=estate_agent")), "realestate")
+        self.assertEqual(services.group_for(lead("office=lawyer")), "professional")
+
+    def test_leads_app_always_leads(self):
+        for lt in ("WEBSITE", "AUTOMATION", "REDESIGN"):
+            top = [s["id"] for s in services.top_services(self.office(lead_type=lt))]
+            self.assertEqual(top[0], "leads_app", lt)
+            self.assertEqual(len(top), len(set(top)))
+        self.assertEqual(services.top_services(self.office(lead_type="WEBSITE"))[1]["id"], "site")
+
+    def test_pack_has_decider_offer_price_and_objections(self):
+        pk = services.pack("realestate")
+        self.assertIn("בעל המשרד", pk["decider_he"])
+        self.assertIn("לידים", pk["offer_he"])
+        self.assertIn("1,500", pk["price_he"])
+        self.assertIn("5 סוכנים", pk["price_he"])
+        self.assertIn("BrokerCRM", pk["price_he"])
+        self.assertIn("300", pk["price_he"])
+        self.assertGreaterEqual(len(pk["objections_he"]), 5)
+        for o in pk["objections_he"]:
+            self.assertTrue(o["q"] and o["a"].rstrip().endswith("?"), o["q"])
+        self.assertTrue(any("1,500" in o["q"] for o in pk["objections_he"]))
+        app = pk["services"][0]
+        self.assertEqual(app["id"], "leads_app")
+        self.assertIn("BrokerCRM", app["price_info"]["text_he"])
+        self.assertIn("capterra", app["price_info"]["url"])
+
+    def test_other_groups_have_empty_pitch_fields(self):
+        pk = services.pack("hair")
+        self.assertEqual((pk["decider_he"], pk["offer_he"], pk["price_he"], pk["objections_he"]), ("", "", "", []))
+
+    def test_cards_and_xlsx_show_the_pitch(self):
+        from openpyxl import load_workbook
+        leads = [self.office()]
+        for l in leads:
+            export.add_links(l)
+        html = cards.render_cards(leads, {"city": "tel aviv", "category": "professional", "created": "2026-12-12"})
+        self.assertIn('id="pack-realestate"', html)
+        self.assertIn("🏠", html)
+        self.assertIn("מי מחליט", html)
+        self.assertIn("התנגדויות ותשובות", html)
+        self.assertIn("1,500", html)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "t.xlsx"
+            export.write_xlsx(leads, path)
+            rows = list(load_workbook(path)["דף שיחה · Call sheet"].iter_rows(min_row=2, values_only=True))
+            kinds = {r[1] for r in rows}
+            self.assertTrue({"👤 מי מחליט", "🎯 מה מציעים", "💰 מחיר", "🛡️ התנגדות"} <= kinds)
+            self.assertTrue(any(r[1] == "🧰 שירות" and r[2] == "אפליקציית ניהול לידים למשרד" for r in rows))
+
+
 if __name__ == "__main__":
     unittest.main()

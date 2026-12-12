@@ -60,6 +60,10 @@ def top_services(lead: dict, n: int = 3) -> list[dict]:
     order = list(cat["groups"][group_for(lead)]["services"])
     gaps = _gaps(lead)
     first: list[str] = []
+    # A group can name the one service its pitch is built around (realestate -> leads_app): it always leads.
+    lead_service = cat["groups"][group_for(lead)].get("lead_service")
+    if lead_service:
+        first.append(lead_service)
     if lead.get("lead_type") in ("WEBSITE", "REDESIGN", "REDESIGN+AUTOMATION") or "site_dead" in gaps:
         first.append("site")
     if "booking" in order and ("no_booking_or_whatsapp" in gaps or lead.get("lead_type") == "WEBSITE"):
@@ -98,4 +102,9 @@ def pack(group: str) -> dict:
         "facts": [dict(f["facts"][i], id=i) for i in fact_ids],
         "legal": [dict(f["legal"][i], id=i) for i in legal_ids],
         "questions_he": list(g.get("questions_he", [])) + list(cat.get("common_questions_he", [])),
+        # Optional per-group pitch: who decides, what to offer, the price line and objections with answers.
+        "decider_he": g.get("decider_he", ""),
+        "offer_he": g.get("offer_he", ""),
+        "price_he": g.get("price_he", ""),
+        "objections_he": [dict(o) for o in g.get("objections_he", [])],
     }
